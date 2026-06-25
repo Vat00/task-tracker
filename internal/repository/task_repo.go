@@ -39,7 +39,6 @@ func (r *TaskRepository) Create(ctx context.Context, task model.Task) (model.Tas
 		endDate = task.RecurrenceEndDate
 	}
 	// Для jsonb поля используем pgtype.TextArray или []string с кастомным типом
-	// В упрощенном варианте передадим как json-строку, но можем создать кастомный тип
 	err := r.pool.QueryRow(ctx, query,
 		task.UserID,
 		task.Title,

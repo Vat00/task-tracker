@@ -120,7 +120,7 @@ func (r *OccurrenceRepository) GetByTaskAndDateRange(ctx context.Context, taskID
 	return occs, nil
 }
 
-// GetMapByTaskAndDates возвращает map[дата]экземпляр для быстрой сверки
+// GetMapByTaskAndDates возвращает map экземпляр для быстрой сверки
 func (r *OccurrenceRepository) GetMapByTaskAndDates(ctx context.Context, taskID pgtype.UUID, dates []time.Time) (map[string]model.TaskOccurrence, error) {
 	if len(dates) == 0 {
 		return map[string]model.TaskOccurrence{}, nil

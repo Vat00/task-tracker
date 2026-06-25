@@ -81,9 +81,6 @@ func (s *OccurrenceService) MakeException(ctx context.Context, taskIDStr, dateSt
 			return model.TaskOccurrence{}, fmt.Errorf("invalid new date: %w", err)
 		}
 		occ.ExceptionDate = &parsed
-		// при переносе меняем scheduled_date? Или scheduled_date остается исходной, а exception_date хранит новую дату.
-		// Логика: scheduled_date - изначальная дата по правилу, exception_date - куда перенесено. Но проще: меняем scheduled_date.
-		// Сделаем так: scheduled_date = parsed (новая дата), original_scheduled_date = исходная. Но у нас нет поля original.
 		// Для простоты: если передан newDate, то scheduled_date становится новой датой, а старая забывается.
 		occ.ScheduledDate = parsed
 	}
