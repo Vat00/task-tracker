@@ -1,0 +1,464 @@
+basePath: /api/v1
+definitions:
+  handler.AddTagRequest:
+    properties:
+      tag_id:
+        type: string
+    required:
+    - tag_id
+    type: object
+  handler.CreateTaskRequest:
+    properties:
+      description:
+        type: string
+      recurrence_end_date:
+        type: string
+      recurrence_even_odd:
+        type: string
+      recurrence_interval:
+        type: integer
+      recurrence_month_day:
+        type: integer
+      recurrence_specific_dates:
+        items:
+          type: string
+        type: array
+      recurrence_start_date:
+        type: string
+      recurrence_type:
+        $ref: '#/definitions/model.RecurrenceType'
+      scheduled_date:
+        type: string
+      title:
+        type: string
+    required:
+    - recurrence_type
+    - title
+    type: object
+  handler.MakeExceptionRequest:
+    properties:
+      new_date:
+        type: string
+      status:
+        $ref: '#/definitions/model.OccurrenceStatus'
+    type: object
+  handler.UpdateStatusRequest:
+    properties:
+      status:
+        $ref: '#/definitions/model.OccurrenceStatus'
+    required:
+    - status
+    type: object
+  handler.UpdateTaskRequest:
+    properties:
+      description:
+        type: string
+      recurrence_end_date:
+        type: string
+      recurrence_even_odd:
+        type: string
+      recurrence_interval:
+        type: integer
+      recurrence_month_day:
+        type: integer
+      recurrence_specific_dates:
+        items:
+          type: string
+        type: array
+      recurrence_start_date:
+        type: string
+      recurrence_type:
+        $ref: '#/definitions/model.RecurrenceType'
+      title:
+        type: string
+    required:
+    - recurrence_type
+    - title
+    type: object
+  model.OccurrenceStatus:
+    enum:
+    - pending
+    - completed
+    - cancelled
+    type: string
+    x-enum-varnames:
+    - StatusPending
+    - StatusCompleted
+    - StatusCancelled
+  model.RecurrenceType:
+    enum:
+    - none
+    - daily
+    - monthly
+    - specific_dates
+    - even_odd
+    type: string
+    x-enum-varnames:
+    - RecurrenceNone
+    - RecurrenceDaily
+    - RecurrenceMonthly
+    - RecurrenceSpecificDates
+    - RecurrenceEvenOdd
+  model.Tag:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      system:
+        type: boolean
+    type: object
+  model.Task:
+    properties:
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      recurrence_end_date:
+        type: string
+      recurrence_even_odd:
+        type: string
+      recurrence_interval:
+        type: integer
+      recurrence_month_day:
+        type: integer
+      recurrence_specific_dates:
+        items:
+          type: string
+        type: array
+      recurrence_start_date:
+        type: string
+      recurrence_type:
+        $ref: '#/definitions/model.RecurrenceType'
+      title:
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: string
+    type: object
+  model.TaskOccurrence:
+    properties:
+      created_at:
+        type: string
+      exception_date:
+        type: string
+      id:
+        type: string
+      is_exception:
+        type: boolean
+      notes:
+        type: string
+      scheduled_date:
+        type: string
+      status:
+        $ref: '#/definitions/model.OccurrenceStatus'
+      task_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  service.OccurrenceDTO:
+    properties:
+      id:
+        description: может быть пустым для виртуальных
+        type: string
+      is_virtual:
+        type: boolean
+      scheduled_date:
+        type: string
+      status:
+        type: string
+      task_id:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: Медицинская информационная система - трекер задач.
+  title: Task Tracker API
+  version: "1.0"
+paths:
+  /tags:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.Tag'
+            type: array
+      summary: Получить список всех тегов
+      tags:
+      - tags
+  /tasks:
+    get:
+      parameters:
+      - description: YYYY-MM-DD
+        in: query
+        name: start_date
+        required: true
+        type: string
+      - description: YYYY-MM-DD
+        in: query
+        name: end_date
+        required: true
+        type: string
+      - description: статус (pending, completed, cancelled)
+        in: query
+        name: status
+        type: string
+      - description: User ID
+        in: header
+        name: X-User-Id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/service.OccurrenceDTO'
+            type: array
+      summary: Получить список задач-экземпляров за период
+      tags:
+      - tasks
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: User ID (UUID)
+        in: header
+        name: X-User-Id
+        required: true
+        type: string
+      - description: Данные задачи
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CreateTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.Task'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Создать задачу
+      tags:
+      - tasks
+  /tasks/{id}:
+    delete:
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Удалить задачу
+      tags:
+      - tasks
+    get:
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Task'
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Получить задачу по ID
+      tags:
+      - tasks
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Данные задачи
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/handler.UpdateTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Task'
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Обновить задачу
+      tags:
+      - tasks
+  /tasks/{id}/tags:
+    post:
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: ID тега
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/handler.AddTagRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Добавить тег к задаче
+      tags:
+      - tags
+  /tasks/{id}/tags/{tagId}:
+    delete:
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Tag ID
+        in: path
+        name: tagId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Удалить тег у задачи
+      tags:
+      - tags
+  /tasks/{task_id}/occurrences/{date}:
+    delete:
+      parameters:
+      - description: Task ID
+        in: path
+        name: task_id
+        required: true
+        type: string
+      - description: Date (YYYY-MM-DD)
+        in: path
+        name: date
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.TaskOccurrence'
+      summary: Отменить экземпляр задачи
+      tags:
+      - occurrences
+    patch:
+      parameters:
+      - description: Task ID
+        in: path
+        name: task_id
+        required: true
+        type: string
+      - description: Date (YYYY-MM-DD)
+        in: path
+        name: date
+        required: true
+        type: string
+      - description: Новый статус
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/handler.UpdateStatusRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.TaskOccurrence'
+      summary: Обновить статус экземпляра задачи
+      tags:
+      - occurrences
+  /tasks/{task_id}/occurrences/{date}/exception:
+    post:
+      parameters:
+      - description: Task ID
+        in: path
+        name: task_id
+        required: true
+        type: string
+      - description: Date (YYYY-MM-DD)
+        in: path
+        name: date
+        required: true
+        type: string
+      - description: Параметры исключения
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/handler.MakeExceptionRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.TaskOccurrence'
+      summary: Создать исключение для экземпляра
+      tags:
+      - occurrences
+swagger: "2.0"

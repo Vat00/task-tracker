@@ -1,0 +1,14 @@
+# Binaries
+/server
+*.exe
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
